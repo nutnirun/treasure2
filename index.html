@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#4a148c">
+<title>ล่ากล่องปริศนา — เด็กนาฏศิลป์รู้ทันกฎหมายออนไลน์</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:'Kanit',sans-serif}
+.hidden{display:none!important}
+body.player{overflow:hidden;background:#2d5a27;touch-action:none;-webkit-user-select:none;user-select:none;position:fixed;inset:0}
+body.host{background:radial-gradient(circle at top,#4a148c,#12002b) fixed;color:#fff;min-height:100%;padding:16px}
+
+/* ---------- หน้าจอทั่วไป ---------- */
+.screen{position:fixed;inset:0;display:flex;overflow:auto;padding:16px;background:linear-gradient(135deg,#7b1fa2,#c2185b,#ff8f00);z-index:20}
+.panel{margin:auto;background:#fff;color:#222;border-radius:20px;padding:22px;max-width:440px;width:100%;box-shadow:0 10px 40px #0005;text-align:center}
+.panel h1{font-size:26px;color:#6a1b9a}.panel p{color:#666;margin:4px 0 14px}
+.txt{width:100%;font:inherit;font-size:18px;padding:12px;border:2px solid #ddd;border-radius:12px;margin-bottom:12px;text-align:center;-webkit-user-select:text;user-select:text}
+.btn{font:inherit;font-size:18px;padding:12px 20px;border:none;border-radius:12px;background:#6a1b9a;color:#fff;cursor:pointer;width:100%}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.45}
+.btn.alt{background:#ff8f00}
+.or{color:#999;margin:10px 0}
+.roomTag{display:inline-block;background:#f3e5f5;color:#6a1b9a;border-radius:999px;padding:3px 14px;font-weight:600;letter-spacing:2px;margin-bottom:8px}
+.pstatus{font-size:15px;margin-bottom:12px;min-height:22px}
+.teams{display:grid;gap:10px;margin-bottom:14px}
+.teamBtn{display:flex;justify-content:space-between;padding:12px 16px;border-radius:12px;border:3px solid transparent;color:#fff;font:inherit;font-size:18px;cursor:pointer;opacity:.8}
+.teamBtn.sel{border-color:#222;opacity:1;transform:scale(1.03)}
+.teamBtn:disabled{opacity:.3}
+#joinMsg{color:#d32f2f;margin-top:10px;min-height:22px}
+
+/* ---------- หน้าเล่นเกม ---------- */
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;top:calc(6px + env(safe-area-inset-top));left:6px;right:6px;display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between;pointer-events:none;z-index:5}
+.chip{display:inline-block;background:#000a;color:#fff;padding:4px 11px;border-radius:999px;font-size:14px;margin:2px}
+#banner{position:fixed;top:calc(78px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#fff;padding:8px 16px;border-radius:12px;font-size:15px;box-shadow:0 4px 12px #0004;z-index:5;text-align:center;width:max-content;max-width:92%}
+#actBtn{position:fixed;right:20px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:6;font:inherit;font-size:20px;padding:16px 22px;border-radius:999px;border:none;background:#ffb300;color:#3e2723;box-shadow:0 6px 0 #c67c00;animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+#joy{position:fixed;left:20px;bottom:calc(20px + env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:#ffffff33;border:2px solid #fff8;z-index:6;touch-action:none}
+#knob{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:#fffc;pointer-events:none}
+#help{position:fixed;left:8px;bottom:8px;color:#fff;background:#0007;padding:4px 10px;border-radius:8px;font-size:13px;z-index:4}
+.modal{position:fixed;inset:0;background:#000a;display:flex;overflow:auto;z-index:30;padding:12px}
+.card{margin:auto;background:#fff;color:#222;border-radius:18px;max-width:640px;width:100%;padding:18px}
+.qhead{display:flex;justify-content:space-between;font-weight:600;color:#6a1b9a;font-size:18px}
+.timebar{height:10px;background:#eee;border-radius:6px;overflow:hidden;margin:8px 0 12px}
+#qBar{height:100%;background:linear-gradient(90deg,#e53935,#fdd835,#43a047);width:100%}
+#qText{font-size:19px;margin-bottom:12px;line-height:1.5}
+.choice{display:block;width:100%;text-align:left;font:inherit;font-size:17px;padding:12px 14px;margin-bottom:8px;border:2px solid #ddd;border-radius:12px;background:#fafafa;color:#222;cursor:pointer}
+.choice.right{background:#c8e6c9;border-color:#43a047}.choice.wrong{background:#ffcdd2;border-color:#e53935}
+.hint{background:#fff8e1;border-left:5px solid #ffb300;padding:10px 12px;border-radius:8px;margin:8px 0;font-size:16px}
+#hintBtn{background:#ffb300;color:#3e2723;margin-top:6px;font-size:16px}
+.big{font-size:56px;text-align:center}
+.res-title{text-align:center;font-size:26px;font-weight:600}
+.res-pts{text-align:center;font-size:20px;margin:6px 0 12px}
+.explain{background:#f3e5f5;padding:12px;border-radius:10px;margin:10px 0;font-size:16px;line-height:1.5}
+#toast{position:fixed;bottom:190px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 18px;border-radius:10px;z-index:60;text-align:center;max-width:90%}
+
+/* ---------- หน้ากระดานคะแนน (ครู) ---------- */
+.hhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.hhead h1{font-size:30px;margin-bottom:6px}
+.badge{display:inline-block;padding:5px 14px;border-radius:999px;font-size:16px;font-weight:600;margin:2px 6px 2px 0}
+.waiting{background:#ffb300;color:#3e2723}.playing{background:#00c853;color:#fff}.ended{background:#e53935;color:#fff}
+.net.ok{background:#ffffff26;color:#b9f6ca}.net.bad{background:#b71c1c;color:#fff}
+.joinbox{display:flex;gap:14px;align-items:center;background:#fff;color:#222;border-radius:16px;padding:10px 16px}
+.joinbox img{width:130px;height:130px;cursor:zoom-in;display:block;font-size:12px}
+.joinbox .lbl{font-size:14px;color:#666}
+.joinbox .code{font-size:44px;font-weight:600;letter-spacing:6px;color:#6a1b9a;line-height:1.1}
+.joinbox .url{font-size:12px;color:#555;max-width:300px;word-break:break-all}
+.warn{background:#ffeb3b;color:#3e2723;padding:10px 14px;border-radius:10px;margin-bottom:12px}
+.controls{margin-bottom:14px;display:flex;flex-wrap:wrap;gap:8px}
+.controls button{font:inherit;font-size:16px;padding:8px 16px;border:none;border-radius:10px;cursor:pointer;font-weight:600;background:#fff;color:#333}
+.controls .c-start{background:#00c853;color:#fff}.controls .c-end{background:#e53935;color:#fff}
+.hteams{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.team{border-radius:20px;padding:18px;position:relative;box-shadow:0 8px 24px #0006;transition:transform .4s}
+.team.lead{transform:scale(1.03);outline:4px solid #ffd600}
+.rank{position:absolute;top:10px;right:14px;font-size:38px}
+.tname{font-size:24px;font-weight:600}
+.total{font-size:60px;font-weight:600;line-height:1.1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:15px;margin-top:6px}
+.prog{height:10px;background:#0004;border-radius:6px;margin-top:10px;overflow:hidden}
+.prog div{height:100%;background:#fff;width:0;transition:width .5s}
+.race,.box{background:#ffffff1a;border-radius:16px;padding:14px 18px}
+.race{margin-bottom:16px}
+.race h2,.box h2{font-size:20px;margin-bottom:8px}
+.lane{display:flex;align-items:center;gap:10px;margin:8px 0}
+.lane .lbl{width:150px}
+.lane .bar{flex:1;background:#0003;border-radius:8px;height:32px;overflow:hidden}
+.lane .fill{height:100%;width:2%;transition:width .6s;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;font-weight:600}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.box table{width:100%;border-collapse:collapse}.box td{padding:5px 6px;border-bottom:1px solid #fff2}
+#hFeed{list-style:none;max-height:360px;overflow:hidden}
+#hFeed li{padding:5px 0;border-bottom:1px solid #fff2;animation:fade .5s}
+@keyframes fade{from{opacity:0;transform:translateY(-8px)}}
+#win,#qrBig{position:fixed;inset:0;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;text-align:center;color:#fff}
+#win .t{font-size:80px}#win .n{font-size:52px;font-weight:600}
+#win button{font:inherit;font-size:18px;padding:8px 24px;border-radius:10px;border:none;cursor:pointer;margin-top:16px}
+#qrBig{cursor:zoom-out}
+#qrBig img{width:min(70vh,85vw);height:min(70vh,85vw);background:#fff;padding:12px;border-radius:16px}
+#qrBig .code{font-size:64px;font-weight:600;letter-spacing:10px;margin-top:12px}
+@media(max-width:900px){.hteams,.bottom{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ================= หน้าแรก ================= -->
+<div id="home" class="screen hidden">
+  <div class="panel">
+    <div style="font-size:48px">🌾🚜</div>
+    <h1>ฟาร์มนาฏศิลป์ ล่ากล่องปริศนา</h1>
+    <p>เด็กนาฏศิลป์รู้ทันกฎหมายออนไลน์</p>
+    <input id="homeCode" class="txt" maxlength="6" placeholder="รหัสห้อง 6 ตัว" autocapitalize="characters" autocomplete="off">
+    <button class="btn" id="homeJoin">🎮 นักเรียน: เข้าห้อง</button>
+    <div class="or">หรือ</div>
+    <button class="btn alt" id="homeHost">👩‍🏫 ครู: สร้างห้อง + เปิดกระดานคะแนน</button>
+  </div>
+</div>
+
+<!-- ================= หน้าครู / กระดานคะแนน ================= -->
+<div id="hostView" class="hidden">
+  <header class="hhead">
+    <div>
+      <h1>🏆 กระดานคะแนนสด — ฟาร์มนาฏศิลป์ ล่ากล่อง</h1>
+      <span id="hState" class="badge waiting">⏳ รอเริ่มเกม</span>
+      <span id="hNet" class="badge net bad">⏳ กำลังเปิดห้อง...</span>
+    </div>
+    <div class="joinbox">
+      <img id="hQR" alt="กำลังโหลด QR..." title="คลิกเพื่อขยาย">
+      <div>
+        <div class="lbl">📱 สแกน QR หรือใส่รหัสห้อง</div>
+        <div id="hCode" class="code"></div>
+        <div id="hUrl" class="url"></div>
+      </div>
+    </div>
+  </header>
+  <div id="hWarn" class="warn hidden"></div>
+  <div class="controls">
+    <button data-a="start" class="c-start">▶ เริ่มเกม</button>
+    <button data-a="end" class="c-end">⏹ จบเกม</button>
+    <button data-a="reset">🔄 ล้างคะแนน (ห้องเดิม)</button>
+    <button data-a="newroom">🆕 สร้างห้องใหม่</button>
+    <button data-a="fs">⛶ เต็มจอ</button>
+  </div>
+  <div class="hteams" id="hTeams"></div>
+  <div class="race"><h2>🏁 การแข่งขันระหว่างทีม</h2><div id="hRace"></div></div>
+  <div class="bottom">
+    <div class="box"><h2>⭐ ผู้เล่นคะแนนสูงสุด 10 อันดับ</h2><table id="hTop"></table></div>
+    <div class="box"><h2>📢 ความเคลื่อนไหวล่าสุด</h2><ul id="hFeed"></ul></div>
+  </div>
+  <div id="win" class="hidden">
+    <div class="t">🎉🏆🎉</div>
+    <div class="n" id="winName"></div>
+    <div id="winSub" style="font-size:26px;margin-top:10px"></div>
+    <button id="winClose">ปิด</button>
+  </div>
+  <div id="qrBig" class="hidden"><img id="qrBigImg" alt="QR"><div class="code" id="qrBigCode"></div><div>แตะที่ใดก็ได้เพื่อปิด</div></div>
+</div>
+
+<!-- ================= หน้าเล่นเกม (นักเรียน) ================= -->
+<div id="playerView" class="hidden">
+  <canvas id="game"></canvas>
+  <div id="hud" class="hidden">
+    <div><span class="chip" id="hudMe"></span><span class="chip" id="hudScore"></span><span class="chip" id="hudDone"></span><span class="chip hidden" id="hudNet" style="background:#b71c1c">🔴 กำลังเชื่อมต่อใหม่...</span></div>
+    <div id="teamChips"></div>
+  </div>
+  <div id="banner" class="hidden"></div>
+  <button id="actBtn" class="hidden">🎁 เปิดกล่อง</button>
+  <div id="joy" class="hidden"><div id="knob"></div></div>
+  <div id="help" class="hidden">⌨️ เดิน: ลูกศร / W A S D • เปิดกล่อง: Space</div>
+
+  <div id="join" class="screen">
+    <div class="panel">
+      <div style="font-size:44px">🌾🚜</div>
+      <h1>ฟาร์มนาฏศิลป์</h1>
+      <div class="roomTag">ห้อง <span id="jCode"></span></div>
+      <div class="pstatus" id="pStatus"></div>
+      <input id="nameInput" class="txt" maxlength="20" placeholder="ชื่อเล่น + เลขที่ เช่น ฟ้า 12" autocomplete="off">
+      <div class="teams" id="teamList"></div>
+      <button class="btn" id="joinBtn" disabled>เข้าร่วมเกม ▶</button>
+      <div id="joinMsg"></div>
+    </div>
+  </div>
+
+  <div id="qModal" class="modal hidden">
+    <div class="card">
+      <div class="qhead"><span id="qBox"></span><span id="qTime"></span></div>
+      <div class="timebar"><div id="qBar"></div></div>
+      <div id="qText"></div>
+      <div id="qChoices"></div>
+      <div id="qHint" class="hint hidden"></div>
+      <button class="btn" id="hintBtn">💡 ขอคำใบ้</button>
+    </div>
+  </div>
+
+  <div id="rModal" class="modal hidden">
+    <div class="card">
+      <div class="big" id="rIcon"></div>
+      <div class="res-title" id="rTitle"></div>
+      <div class="res-pts" id="rPts"></div>
+      <div id="rAnswer"></div>
+      <div class="explain" id="rExplain"></div>
+      <button class="btn" id="rBtn">เดินต่อ 🚶</button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="hidden"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+if (typeof Peer === 'undefined') document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>');
+</script>
+
+<script>
+'use strict';
+const CONFIG = {
+  MAX_PER_TEAM: 30,
+  TIME_LIMIT: 30,
+  SCORE_CORRECT: 100,
+  SCORE_CORRECT_HINT: 50,
+  SCORE_WRONG: 0,
+  SPEED_BONUS_MAX: 50
+};
+const ROOM_PREFIX = 'natasin-farm-v2-';
+
+const TEAMS = [
+  { id: 0, name: 'ทีมโขน', color: '#e53935', emoji: '👹', hat: '👑', shirt: '#ff5252' },
+  { id: 1, name: 'ทีมรำไทย', color: '#1e88e5', emoji: '💃', hat: '🌸', shirt: '#42a5f5' },
+  { id: 2, name: 'ทีมปี่พาทย์', color: '#2e9d4f', emoji: '🥁', hat: '🍃', shirt: '#66bb6a' }
+];
+
+const MAP = {
+  w: 1200, h: 800,
+  spawn: { x: 600, y: 310 },
+  boxes: [
+    { x: 150, y: 120 }, { x: 600, y: 80 }, { x: 1050, y: 130 },
+    { x: 330, y: 330 }, { x: 870, y: 330 },
+    { x: 110, y: 590 }, { x: 600, y: 450 }, { x: 1090, y: 590 },
+    { x: 360, y: 720 }, { x: 840, y: 720 }
+  ],
+  obstacles: [
+    { x: 400, y: 120, w: 140, h: 90, type: 'barn', label: 'ยุ้งข้าวชาวนา' },
+    { x: 660, y: 120, w: 140, h: 90, type: 'sala', label: 'ศาลาพักผ่อน' },
+    { x: 170, y: 390, w: 120, h: 130, type: 'pond', label: 'สระบัวฟาร์ม' },
+    { x: 910, y: 390, w: 120, h: 130, type: 'pond', label: 'สระบัวฟาร์ม' },
+    { x: 480, y: 550, w: 240, h: 90, type: 'stage', label: 'เวทีกลางแจ้ง' }
+  ],
+  farms: [
+    { x: 120, y: 240, w: 160, h: 90, label: 'แปลงนาข้าว' },
+    { x: 920, y: 240, w: 160, h: 90, label: 'แปลงผักสวนครัว' },
+    { x: 140, y: 680, w: 180, h: 80, label: 'แปลงดอกไม้' },
+    { x: 880, y: 680, w: 180, h: 80, label: 'แปลงข้าวโพด' }
+  ]
+};
+
+const QUESTIONS = [
+  { q: 'นักเรียนคนหนึ่งโพสต์ด่าเพื่อนพร้อมระบุชื่อลงบน Facebook และ TikTok จนมีคนเห็นจำนวนมาก การกระทำนี้เข้าข่ายความผิดฐานใด',
+    choices: ['หมิ่นประมาททั่วไป (มาตรา 326)', 'หมิ่นประมาทโดยการโฆษณา (มาตรา 328)', 'ดูหมิ่นซึ่งหน้า (มาตรา 393)', 'ฉ้อโกง (มาตรา 341)'], answer: 1,
+    hint: 'โซเชียลมีเดียทำให้ข้อความกระจายไปถึงคนจำนวนมาก คล้ายกับการ "ประกาศ" หรือ "โฆษณา"',
+    explain: 'การโพสต์ด่าบน Facebook, X, TikTok เข้าข่ายหมิ่นประมาทโดยการโฆษณา มาตรา 328 โทษจำคุกไม่เกิน 2 ปี และปรับไม่เกิน 200,000 บาท' },
+  { q: 'ก้อยกับแก้วทะเลาะกันและด่ากันต่อหน้า โดยมีกันอยู่แค่ 2 คน ไม่มีใครอื่นได้ยิน กรณีนี้เข้าข่ายข้อใด',
+    choices: ['หมิ่นประมาททั่วไป (มาตรา 326)', 'หมิ่นประมาทโดยการโฆษณา (มาตรา 328)', 'ดูหมิ่นซึ่งหน้า (มาตรา 393)', 'ไม่มีความผิดใด ๆ เลย'], answer: 2,
+    hint: 'หมิ่นประมาทต้องมี "บุคคลที่สาม" รับรู้ แต่ครั้งนี้ด่ากัน "ต่อหน้า" กันแค่สองคน',
+    explain: 'การด่ากันต่อหน้าโดยมีเพียง 2 คน ไม่เข้าข่ายหมิ่นประมาท แต่อาจเป็นความผิดฐาน "ดูหมิ่นซึ่งหน้า" ตามมาตรา 393' },
+  { q: 'การนำรูปเพื่อนไปตัดต่อด้วย Photoshop หรือ AI Deepfake ให้ดูน่าอับอาย แล้วโพสต์ลงโซเชียล มีความผิดตาม พ.ร.บ.คอมพิวเตอร์ฯ มาตราใด',
+    choices: ['มาตรา 14', 'มาตรา 16', 'มาตรา 32', 'มาตรา 44'], answer: 1,
+    hint: 'เลขมาตรานี้เท่ากับ 4 × 4',
+    explain: 'มาตรา 16 ความผิดฐานนำเข้าภาพตัดต่อ/ดัดแปลงที่ทำให้ผู้อื่นเสียชื่อเสียงหรืออับอาย โทษจำคุกไม่เกิน 3 ปี และปรับไม่เกิน 200,000 บาท' },
+  { q: 'ผู้ที่ "แชร์" ข่าวปลอมทั้งที่รู้อยู่แล้วว่าเป็นข้อมูลเท็จ มีความผิดตาม พ.ร.บ.คอมพิวเตอร์ฯ มาตรา 14 โทษสูงสุดคือข้อใด',
+    choices: ['จำคุกไม่เกิน 1 ปี หรือปรับไม่เกิน 20,000 บาท', 'จำคุกไม่เกิน 2 ปี และปรับไม่เกิน 200,000 บาท', 'จำคุกไม่เกิน 3 ปี และปรับไม่เกิน 60,000 บาท', 'จำคุกไม่เกิน 5 ปี หรือปรับไม่เกิน 100,000 บาท หรือทั้งจำทั้งปรับ'], answer: 3,
+    hint: 'จำนวนปีเท่ากับจำนวนนิ้วมือ 1 ข้าง และค่าปรับเป็นหลักแสน',
+    explain: 'มาตรา 14 ครอบคลุมทั้งผู้นำเข้าข้อมูลเท็จ และผู้ส่งต่อที่รู้อยู่แล้วว่าผิด โทษจำคุกไม่เกิน 5 ปี หรือปรับไม่เกิน 100,000 บาท หรือทั้งจำทั้งปรับ' },
+  { q: 'ข้อใดกล่าวถูกต้องเกี่ยวกับลิขสิทธิ์ของ "เพลงไทยเดิม"',
+    choices: ['เพลงไทยเดิมโบราณเป็นสมบัติสาธารณะ แต่ฉบับที่ศิลปินนำมาเรียบเรียงใหม่มีลิขสิทธิ์', 'เพลงไทยเดิมทุกเพลงทุกฉบับมีลิขสิทธิ์ ห้ามนำมาใช้เด็ดขาด', 'เพลงไทยเดิมทุกฉบับไม่มีลิขสิทธิ์ แม้จะเรียบเรียงใหม่ก็ตาม', 'เพลงไทยเดิมมีลิขสิทธิ์เฉพาะเมื่อนำไปเล่นในต่างประเทศ'], answer: 0,
+    hint: 'นึกถึงคำว่า Public Domain และ "การเรียบเรียงใหม่" ถือเป็นงานสร้างสรรค์ของศิลปิน',
+    explain: 'เพลงไทยเดิมโบราณเป็นสมบัติสาธารณะ (Public Domain) แต่ฉบับที่ศิลปินนำมาเรียบเรียงใหม่มีลิขสิทธิ์ของผู้เรียบเรียง' },
+  { q: 'ข้อใดเป็น "งานนาฏกรรม" ที่มีลิขสิทธิ์คุ้มครอง',
+    choices: ['ท่ารำมาตรฐาน (แม่ท่า) ที่เรียนกันทั่วไป', 'การยืนตั้งวงพื้นฐาน', 'ท่ารำที่ครูอาจารย์หรือศิลปินประดิษฐ์ขึ้นใหม่', 'ท่ารำทุกท่าที่ปรากฏในวรรณคดีไทย'], answer: 2,
+    hint: 'ลิขสิทธิ์คุ้มครอง "ผลงานสร้างสรรค์ใหม่" ไม่ใช่สิ่งที่เป็นมาตรฐานของส่วนรวม',
+    explain: 'ท่ารำมาตรฐานไม่มีลิขสิทธิ์ แต่ท่ารำที่ครูอาจารย์หรือศิลปินประดิษฐ์ขึ้นใหม่ถือเป็นงานนาฏกรรมที่มีลิขสิทธิ์' },
+  { q: 'นักเรียนอัดคลิปซ้อมบรรเลงดนตรีไทยเพื่อทำพอร์ตโฟลิโอ ข้อใดทำให้เป็น "การใช้อย่างเป็นธรรม (Fair Use)" ตามมาตรา 32',
+    choices: ['ติดโฆษณาสินค้าในคลิปเพื่อหารายได้', 'ตัดชื่อผู้ประพันธ์เพลงออกเพื่อให้คลิปดูสะอาดตา', 'อ้างว่าเป็นเพลงที่ตนเองแต่งขึ้น', 'ใช้เพื่อการศึกษา ไม่แสวงหากำไร และให้เครดิตเจ้าของผลงานชัดเจน'], answer: 3,
+    hint: 'Fair Use ต้อง "ไม่หากำไร" และ "ให้เครดิต"',
+    explain: 'มาตรา 32 ยกเว้นการใช้เพื่อวิจัย/ศึกษา (ไม่หากำไร) เพื่อประโยชน์ในครอบครัว หรือติชม/วิจารณ์ โดยต้องให้เครดิตเจ้าของผลงานชัดเจน' },
+  { q: 'ข้อใด "เสี่ยงผิดกฎหมายลิขสิทธิ์" มากที่สุด',
+    choices: ['นำไฟล์เสียงการแสดงของวงดนตรีไทยชื่อดังมาเป็นเพลงแบ็กกราวด์ขายของออนไลน์', 'อัดคลิปสาธิตการแต่งหน้าโขนเพื่อใช้ในการเรียน', 'นำเพลงไปวิจารณ์ติชมโดยให้เครดิตเจ้าของผลงาน', 'เปิดเพลงฟังกับครอบครัวที่บ้าน'], answer: 0,
+    hint: 'สังเกตข้อที่นำผลงานของคนอื่นไปใช้ "หาเงิน" โดยไม่ได้รับอนุญาต',
+    explain: 'การนำไฟล์เสียงการแสดงของวงดนตรีไทยชื่อดังมาใช้เป็นแบ็กกราวด์ขายของออนไลน์ เป็นการใช้เชิงพาณิชย์โดยไม่ได้รับอนุญาต จึงเสี่ยงผิดกฎหมายลิขสิทธิ์' },
+  { q: 'การลบลายน้ำ (Watermark) ออกจากภาพหรือคลิปของผู้อื่น หรือใช้โปรแกรมแฮกเพื่อถอดรหัสป้องกัน ถือว่าอย่างไร',
+    choices: ['ทำได้ ถ้าไม่ได้นำไปขาย', 'ทำได้ ถ้าภาพนั้นอยู่บนอินเทอร์เน็ตอยู่แล้ว', 'เป็นการละเมิดลิขสิทธิ์โดยตรง', 'ผิดเฉพาะกรณีที่เจ้าของผลงานเป็นชาวต่างชาติ'], answer: 2,
+    hint: 'ลายน้ำและระบบป้องกันคือ "มาตรการทางเทคโนโลยี" ที่เจ้าของใช้ปกป้องผลงาน',
+    explain: 'การลบ Watermark หรือใช้โปรแกรมแฮกเพื่อถอดรหัสป้องกัน (TPM) ถือเป็นการละเมิดลิขสิทธิ์โดยตรง' },
+  { q: 'ข้อใดถูกต้องเกี่ยวกับภาพหรือคลิปลามกอนาจารของเด็ก ตามประมวลกฎหมายอาญามาตรา 287/1 – 287/2',
+    choices: ['ผิดเฉพาะคนที่ถ่ายภาพหรือคลิปเท่านั้น', 'เพียงแค่ "ครอบครอง" เก็บไว้ในเครื่องก็มีความผิดแล้ว และถ้าส่งต่อมีโทษจำคุกสูงสุดถึง 7 ปี', 'ไม่ผิดถ้าส่งต่อเฉพาะในกลุ่มไลน์ส่วนตัว', 'ผิดเฉพาะเมื่อนำไปขายเท่านั้น'], answer: 1,
+    hint: 'กฎหมายข้อนี้เข้มงวดมาก แม้ไม่ได้ส่งต่อให้ใครก็ผิดได้',
+    explain: 'แค่ครอบครองก็ผิด (จำคุกไม่เกิน 5 ปี ปรับไม่เกิน 100,000 บาท) ส่วนการส่งต่อหรือแชร์มีโทษจำคุกสูงสุดถึง 7 ปี ถ้าได้รับมา ควรลบทันทีและแจ้งครูหรือผู้ปกครอง' }
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const medal = ['🥇', '🥈', '🥉'];
+function genCode() {
+  const c = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = '';
+  for (let i = 0; i < 6; i++) s += c[Math.floor(Math.random() * c.length)];
+  return s;
+}
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add('hidden'), 2200);
+}
+function setQR(img, data, size) {
+  const srcs = [
+    `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=6&data=${encodeURIComponent(data)}`,
+    `https://quickchart.io/qr?size=${size}&margin=1&text=${encodeURIComponent(data)}`
+  ];
+  let i = 0;
+  img.onerror = () => { i++; if (i < srcs.length) img.src = srcs[i]; else img.alt = 'โหลด QR ไม่ได้ ให้ใช้รหัสห้องแทน'; };
+  img.src = srcs[0];
+}
+
+function showHome() {
+  $('home').classList.remove('hidden');
+  $('homeHost').onclick = () => { location.href = location.pathname + '?host'; };
+  const go = () => {
+    const c = $('homeCode').value.trim().toUpperCase();
+    if (c.length < 4) return toast('กรุณาใส่รหัสห้องให้ถูกต้อง');
+    location.href = location.pathname + '?room=' + encodeURIComponent(c);
+  };
+  $('homeJoin').onclick = go;
+  $('homeCode').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+}
+
+// ======================================================================
+//  ฝั่งครู (HOST)
+// ======================================================================
+const H = { state: 'waiting', players: new Map(), seq: 0, code: '', peer: null, retryT: null };
+const conns = new Set();
+let boardDirty = true, posDirty = true, rosterDirty = true, saveDirty = false;
+const target = {}, disp = {};
+let lastHostState = null;
+
+function startHost() {
+  document.body.className = 'host';
+  $('hostView').classList.remove('hidden');
+  let code = (params.get('host') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length >= 4) localStorage.setItem('hostRoom', code);
+  else code = localStorage.getItem('hostRoom');
+  if (!code) { code = genCode(); localStorage.setItem('hostRoom', code); }
+  H.code = code;
+  hostLoad();
+
+  const url = location.origin + location.pathname + '?room=' + code;
+  $('hCode').textContent = code;
+  $('hUrl').textContent = url;
+  setQR($('hQR'), url, 300);
+  setQR($('qrBigImg'), url, 600);
+  $('qrBigCode').textContent = code;
+  $('hQR').onclick = () => $('qrBig').classList.remove('hidden');
+  $('qrBig').onclick = () => $('qrBig').classList.add('hidden');
+  $('winClose').onclick = () => $('win').classList.add('hidden');
+  if (location.protocol === 'file:') {
+    $('hWarn').innerHTML = '⚠️ เปิดไฟล์จากเครื่องโดยตรง นักเรียนจะสแกน QR ไม่ได้ ให้อัปโหลดขึ้นเว็บโฮสติ้งก่อน (เช่น Netlify / GitHub Pages) แล้วเปิดลิงก์ต่อท้ายด้วย <b>?host</b>';
+    $('hWarn').classList.remove('hidden');
+  }
+  buildHostUI();
+  hostCreatePeer();
+  document.querySelectorAll('.controls button').forEach(b => b.onclick = () => hostAction(b.dataset.a));
+
+  setInterval(() => {
+    const now = Date.now();
+    for (const p of H.players.values()) {
+      if (p.current && (now - p.current.openedAt) / 1000 > CONFIG.TIME_LIMIT + 3) {
+        const r = hostFinish(p, -1);
+        hsend(p.conn, 'result', r);
+      }
+    }
+    if (boardDirty) { boardDirty = false; const s = hostStats(); renderHost(s); broadcast('board', publicBoard(s)); }
+    if (rosterDirty) { rosterDirty = false; broadcast('roster', rosterList()); }
+  }, 500);
+  setInterval(() => { if (posDirty) { posDirty = false; broadcast('pos', posList()); } }, 300);
+  setInterval(() => { if (saveDirty) { saveDirty = false; hostSave(); } }, 2000);
+  setInterval(() => {
+    if (!H.peer) return;
+    if (H.peer.destroyed) retryHostPeer(1000);
+    else if (H.peer.disconnected) { try { H.peer.reconnect(); } catch (e) {} }
+  }, 5000);
+  (function tick() {
+    for (const id in target) {
+      disp[id] = disp[id] ?? 0;
+      const d = target[id] - disp[id];
+      disp[id] += Math.abs(d) < 1 ? d : d * 0.12;
+      const el = $('total' + id); if (el) el.textContent = Math.round(disp[id]).toLocaleString();
+    }
+    requestAnimationFrame(tick);
+  })();
+  window.addEventListener('beforeunload', e => { if (H.players.size) { hostSave(); e.preventDefault(); e.returnValue = ''; } });
+}
+
+function setHostNet(ok, msg) { const n = $('hNet'); n.className = 'badge net ' + (ok ? 'ok' : 'bad'); n.textContent = msg; }
+
+function retryHostPeer(ms) {
+  if (H.retryT) return;
+  try { if (H.peer && !H.peer.destroyed) H.peer.destroy(); } catch (e) {}
+  H.peer = null;
+  H.retryT = setTimeout(() => { H.retryT = null; hostCreatePeer(); }, ms);
+}
+
+function hostCreatePeer() {
+  setHostNet(false, '⏳ กำลังเปิดห้อง...');
+  const peer = new Peer(ROOM_PREFIX + H.code, { debug: 1 });
+  H.peer = peer;
+  peer.on('open', () => setHostNet(true, '🟢 ห้องออนไลน์ พร้อมรับผู้เล่น'));
+  peer.on('connection', conn => {
+    conns.add(conn);
+    conn.on('open', () => { hsend(conn, 'board', publicBoard(hostStats())); hsend(conn, 'roster', rosterList()); });
+    conn.on('data', m => hostOnData(conn, m));
+    conn.on('close', () => hostOnClose(conn));
+    conn.on('error', () => hostOnClose(conn));
+  });
+  peer.on('disconnected', () => { if (!peer.destroyed) setHostNet(false, '🟠 หลุดจากระบบ กำลังเชื่อมต่อใหม่'); });
+  peer.on('error', e => {
+    if (H.peer !== peer) return;
+    if (e.type === 'unavailable-id') {
+      setHostNet(false, '⏳ รหัสห้องยังค้างอยู่ในระบบ กำลังลองใหม่...');
+      retryHostPeer(4000);
+    } else if (e.type === 'browser-incompatible') {
+      setHostNet(false, '❌ เบราว์เซอร์ไม่รองรับ กรุณาใช้ Chrome');
+    } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) {
+      setHostNet(false, '🟠 อินเทอร์เน็ตขัดข้อง กำลังลองใหม่...');
+      if (peer.destroyed) retryHostPeer(3000);
+    }
+  });
+}
+
+function hsend(conn, t, d) { if (conn && conn.open) try { conn.send({ t, d }); } catch (e) {} }
+function broadcast(t, d) { const m = { t, d }; for (const c of conns) if (c.open) try { c.send(m); } catch (e) {} }
+
+function hostSave() {
+  const players = [...H.players.values()].map(p => ({ id: p.id, n: p.n, name: p.name, team: p.team, score: p.score, answered: p.answered, x: p.x, y: p.y, current: p.current }));
+  try { localStorage.setItem('hostState', JSON.stringify({ code: H.code, state: H.state, seq: H.seq, players })); } catch (e) {}
+}
+function hostLoad() {
+  try {
+    const s = JSON.parse(localStorage.getItem('hostState'));
+    if (!s || s.code !== H.code) return;
+    H.state = s.state; H.seq = s.seq || 0;
+    s.players.forEach(p => H.players.set(p.id, { ...p, online: false, conn: null }));
+  } catch (e) {}
+}
+
+function teamCount(t) { let c = 0; for (const p of H.players.values()) if (p.team === t) c++; return c; }
+function hostStats() {
+  const teams = TEAMS.map(t => ({ ...t, total: 0, members: 0, online: 0, answered: 0, correct: 0 }));
+  const list = [];
+  for (const p of H.players.values()) {
+    const t = teams[p.team], ans = Object.values(p.answered);
+    t.total += p.score; t.members++; if (p.online) t.online++;
+    t.answered += ans.length; t.correct += ans.filter(a => a.correct).length;
+    list.push({ name: p.name, team: p.team, score: p.score, done: ans.length });
+  }
+  teams.forEach(t => {
+    t.avg = t.members ? Math.round(t.total / t.members) : 0;
+    t.progress = t.members ? t.answered / (t.members * QUESTIONS.length) : 0;
+  });
+  list.sort((a, b) => b.score - a.score);
+  return { teams, top: list.slice(0, 10) };
+}
+const publicBoard = s => ({ state: H.state, max: CONFIG.MAX_PER_TEAM, teams: s.teams.map(t => ({ id: t.id, total: t.total, members: t.members })) });
+const rosterList = () => [...H.players.values()].map(p => [p.n, p.name, p.team]);
+function posList() { const a = []; for (const p of H.players.values()) if (p.online) a.push([p.n, Math.round(p.x), Math.round(p.y)]); return a; }
+
+function hostSendQuestion(p) {
+  const cur = p.current, q = QUESTIONS[cur.box];
+  const elapsed = (Date.now() - cur.openedAt) / 1000;
+  hsend(p.conn, 'question', { box: cur.box, q: q.q, choices: q.choices, remaining: Math.max(0, CONFIG.TIME_LIMIT - elapsed), hint: cur.usedHint ? q.hint : null });
+}
+
+function hostFinish(p, choice) {
+  const cur = p.current; if (!cur) return null;
+  const q = QUESTIONS[cur.box];
+  const elapsed = (Date.now() - cur.openedAt) / 1000;
+  const inTime = elapsed <= CONFIG.TIME_LIMIT + 1.5;
+  const timeout = !inTime || choice < 0;
+  const correct = inTime && choice === q.answer;
+  let base = CONFIG.SCORE_WRONG, bonus = 0;
+  if (correct) {
+    base = cur.usedHint ? CONFIG.SCORE_CORRECT_HINT : CONFIG.SCORE_CORRECT;
+    const max = cur.usedHint ? CONFIG.SPEED_BONUS_MAX / 2 : CONFIG.SPEED_BONUS_MAX;
+    bonus = Math.round(max * Math.max(0, 1 - elapsed / CONFIG.TIME_LIMIT));
+  }
+  const points = base + bonus, time = +Math.min(elapsed, CONFIG.TIME_LIMIT).toFixed(1);
+  p.answered[cur.box] = { correct, usedHint: cur.usedHint, points, time };
+  p.score += points; p.current = null;
+  boardDirty = saveDirty = true;
+  addFeed({ name: p.name, team: p.team, box: cur.box + 1, correct, usedHint: cur.usedHint, points, time });
+  return { box: cur.box, correct, timeout, base, bonus, points, usedHint: cur.usedHint, time,
+    correctChoice: q.answer, correctText: q.choices[q.answer], explain: q.explain,
+    score: p.score, done: Object.keys(p.answered).length };
+}
+
+function hostOnData(conn, m) {
+  if (!m || typeof m !== 'object') return;
+  const d = m.d, p = conn.pid ? H.players.get(conn.pid) : null;
+  switch (m.t) {
+    case 'join': {
+      const pid = String(d?.pid || '').slice(0, 40);
+      const name = String(d?.name || '').trim().slice(0, 20);
+      const team = Number(d?.team);
+      if (!pid) return hsend(conn, 'joinErr', 'ข้อมูลไม่ถูกต้อง');
+      let pl = H.players.get(pid);
+      if (!pl) {
+        if (!name) return hsend(conn, 'joinErr', '');
+        if (![0, 1, 2].includes(team)) return hsend(conn, 'joinErr', 'กรุณาเลือกทีม');
+        if (teamCount(team) >= CONFIG.MAX_PER_TEAM) return hsend(conn, 'joinErr', 'ทีมนี้เต็มแล้ว กรุณาเลือกทีมอื่น');
+        pl = { id: pid, n: ++H.seq, name, team, score: 0, answered: {}, current: null,
+          x: MAP.spawn.x + (Math.random() * 80 - 40), y: MAP.spawn.y + (Math.random() * 40 - 20) };
+        H.players.set(pid, pl);
+      }
+      if (pl.conn && pl.conn !== conn && pl.conn.open) {
+        const old = pl.conn; hsend(old, 'kicked'); setTimeout(() => { try { old.close(); } catch (e) {} }, 400);
+      }
+      pl.conn = conn; pl.online = true; conn.pid = pid;
+      boardDirty = posDirty = rosterDirty = saveDirty = true;
+      hsend(conn, 'joined', { me: { id: pl.id, n: pl.n, name: pl.name, team: pl.team, x: pl.x, y: pl.y, score: pl.score, answered: pl.answered }, state: H.state });
+      hsend(conn, 'roster', rosterList());
+      hsend(conn, 'board', publicBoard(hostStats()));
+      if (pl.current) hostSendQuestion(pl);
+      break;
+    }
+    case 'move':
+      if (!p) return;
+      p.x = clamp(+d?.x || 0, 0, MAP.w); p.y = clamp(+d?.y || 0, 0, MAP.h); posDirty = true;
+      break;
+    case 'open': {
+      if (!p) return;
+      if (H.state !== 'playing') return hsend(conn, 'toast', H.state === 'waiting' ? 'รอครูเริ่มเกมก่อนนะ' : 'เกมจบแล้ว');
+      const box = Number(d);
+      if (!(box >= 0 && box < QUESTIONS.length)) return;
+      if (p.answered[box]) return hsend(conn, 'toast', 'กล่องนี้เปิดไปแล้ว');
+      if (p.current) { if (p.current.box === box) hostSendQuestion(p); return; }
+      const b = MAP.boxes[box];
+      if (Math.hypot(p.x - b.x, p.y - b.y) > 110) return hsend(conn, 'toast', 'เดินเข้าไปใกล้กล่องอีกนิด');
+      p.current = { box, openedAt: Date.now(), usedHint: false };
+      hostSendQuestion(p);
+      break;
+    }
+    case 'hint':
+      if (!p?.current || p.current.usedHint) return;
+      p.current.usedHint = true;
+      hsend(conn, 'hint', QUESTIONS[p.current.box].hint);
+      break;
+    case 'answer': {
+      if (!p) return;
+      const r = hostFinish(p, Number(d));
+      if (r) hsend(conn, 'result', r);
+      break;
+    }
+  }
+}
+
+function hostOnClose(conn) {
+  conns.delete(conn);
+  const p = conn.pid ? H.players.get(conn.pid) : null;
+  if (p && p.conn === conn) { p.online = false; p.conn = null; boardDirty = posDirty = true; }
+}
+
+function hostAction(a) {
+  if (a === 'fs') { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el); return; }
+  if (a === 'start') H.state = 'playing';
+  else if (a === 'end') {
+    if (!confirm('ต้องการจบเกมตอนนี้?')) return;
+    for (const p of H.players.values()) if (p.current) hsend(p.conn, 'result', hostFinish(p, -1));
+    H.state = 'ended';
+  } else if (a === 'reset') {
+    if (!confirm('ล้างผู้เล่นและคะแนนทั้งหมด? (ใช้รหัสห้องเดิม)')) return;
+    H.state = 'waiting'; H.players.clear(); H.seq = 0;
+    $('hFeed').innerHTML = ''; $('win').classList.add('hidden');
+    broadcast('reset');
+  } else if (a === 'newroom') {
+    if (!confirm('สร้างห้องใหม่? คะแนนทั้งหมดจะหายและนักเรียนต้องสแกน QR ใหม่')) return;
+    broadcast('reset');
+    H.players.clear();
+    localStorage.removeItem('hostRoom'); localStorage.removeItem('hostState');
+    setTimeout(() => { location.href = location.pathname + '?host'; }, 400);
+    return;
+  }
+  boardDirty = rosterDirty = posDirty = true; hostSave();
+}
+
+function buildHostUI() {
+  $('hTeams').innerHTML = TEAMS.map(t => `
+    <div class="team" id="team${t.id}" style="background:linear-gradient(135deg,${t.color},${t.color}99)">
+      <div class="rank"></div><div class="tname">${t.emoji} ${t.name}</div>
+      <div class="total" id="total${t.id}">0</div><div class="stats"></div>
+      <div class="prog"><div></div></div>
+    </div>`).join('');
+  $('hRace').innerHTML = TEAMS.map(t => `
+    <div class="lane"><div class="lbl">${t.emoji} ${t.name}</div>
+    <div class="bar"><div class="fill" id="fill${t.id}" style="background:${t.color}"></div></div></div>`).join('');
+}
+
+function renderHost(s) {
+  const st = { waiting: '⏳ รอเริ่มเกม', playing: '🟢 กำลังแข่งขัน', ended: '🏁 จบเกม' };
+  let online = 0; for (const p of H.players.values()) if (p.online) online++;
+  $('hState').textContent = `${st[H.state]} • ผู้เล่น ${H.players.size} คน (ออนไลน์ ${online})`;
+  $('hState').className = 'badge ' + H.state;
+  const order = [...s.teams].sort((a, c) => c.total - a.total);
+  const max = Math.max(1, ...s.teams.map(t => t.total));
+  s.teams.forEach(t => {
+    const r = order.indexOf(t), card = $('team' + t.id);
+    card.querySelector('.rank').textContent = t.total > 0 ? medal[r] : '';
+    card.classList.toggle('lead', r === 0 && t.total > 0);
+    card.querySelector('.stats').innerHTML = `
+      <span>👥 ออนไลน์ ${t.online}/${t.members}</span><span>📊 เฉลี่ย ${t.avg}/คน</span>
+      <span>✅ ตอบถูก ${t.correct} ข้อ</span><span>🎁 เปิดแล้ว ${Math.round(t.progress * 100)}%</span>`;
+    card.querySelector('.prog div').style.width = (t.progress * 100) + '%';
+    target[t.id] = t.total;
+    const f = $('fill' + t.id);
+    f.style.width = Math.max(2, t.total / max * 100) + '%';
+    f.textContent = t.total.toLocaleString();
+  });
+  $('hTop').innerHTML = s.top.length
+    ? s.top.map((p, i) => `<tr><td>${medal[i] || i + 1}</td><td>${TEAMS[p.team].emoji} ${esc(p.name)}</td><td>${p.done}/${QUESTIONS.length}</td><td style="text-align:right"><b>${p.score}</b></td></tr>`).join('')
+    : '<tr><td>ยังไม่มีผู้เล่น — ให้นักเรียนสแกน QR Code ด้านบน</td></tr>';
+  if (H.state === 'ended' && lastHostState && lastHostState !== 'ended') {
+    const w = order[0];
+    $('winName').textContent = `${w.emoji} ${w.name} ชนะ!`;
+    $('winSub').textContent = order.map((t, i) => `${medal[i]} ${t.name} ${t.total.toLocaleString()}`).join('     ');
+    $('win').classList.remove('hidden');
+  }
+  lastHostState = H.state;
+}
+
+function addFeed(f) {
+  const t = TEAMS[f.team], li = document.createElement('li');
+  li.innerHTML = `${t.emoji} <b>${esc(f.name)}</b> เปิดกล่อง ${f.box} → ${f.correct ? '✅' : '❌'} ${f.points >= 0 ? '+' : ''}${f.points}${f.usedHint ? ' 💡' : ''} <small>(${f.time} วิ)</small>`;
+  $('hFeed').prepend(li);
+  while ($('hFeed').children.length > 14) $('hFeed').lastChild.remove();
+}
+
+// ======================================================================
+//  ฝั่งนักเรียน (PLAYER)
+// ======================================================================
+const P = { peer: null, conn: null, code: '', connecting: false, kicked: false, retryT: null };
+const cv = $('game'), ctx = cv.getContext('2d');
+const R = 18, SPEED = 230;
+let me = null, gameState = 'waiting', board = null, selTeam = null, started = false;
+let near = -1, modal = false, lastSend = 0, moved = false, q = null, deco = null, wake = null;
+const others = new Map(), roster = new Map(), keys = new Set();
+const joy = { active: false, dx: 0, dy: 0, cx: 0, cy: 0 };
+let pid = localStorage.getItem('pid');
+if (!pid) { pid = 'p' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('pid', pid); }
+const joinedKey = () => 'joined_' + P.code;
+
+function startPlayer(code) {
+  document.body.className = 'player';
+  $('playerView').classList.remove('hidden');
+  P.code = code; $('jCode').textContent = code;
+  if (localStorage.getItem('name')) $('nameInput').value = localStorage.getItem('name');
+  renderTeams();
+  setPStatus('⏳ กำลังเชื่อมต่อห้อง...', null);
+  createPlayerPeer();
+  setInterval(() => { if (P.peer && !P.peer.destroyed && P.peer.disconnected) { try { P.peer.reconnect(); } catch (e) {} } }, 4000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { if (!(P.conn && P.conn.open)) playerConnect(); requestWake(); }
+  });
+  setupControls();
+  addEventListener('resize', resize); resize();
+}
+
+function createPlayerPeer() {
+  const peer = new Peer({ debug: 1 });
+  P.peer = peer;
+  peer.on('open', () => { if (P.peer === peer) playerConnect(); });
+  peer.on('error', e => {
+    if (P.peer !== peer) return;
+    if (e.type === 'peer-unavailable') {
+      P.connecting = false;
+      setPStatus(`❌ ไม่พบห้อง ${P.code} — ตรวจรหัสห้อง หรือรอครูเปิดกระดานคะแนน`, false);
+      scheduleRetry(4000);
+    } else {
+      P.connecting = false; setNet(false);
+      setPStatus('⚠️ การเชื่อมต่อขัดข้อง กำลังลองใหม่...', false);
+      scheduleRetry(3000);
+    }
+  });
+}
+
+function setPStatus(msg, ok) { const s = $('pStatus'); s.textContent = msg; s.style.color = ok === true ? '#2e7d32' : ok === false ? '#c62828' : '#555'; }
+function setNet(ok) { $('hudNet').classList.toggle('hidden', ok); }
+function psend(t, d) { if (P.conn && P.conn.open) try { P.conn.send({ t, d }); } catch (e) {} }
+function scheduleRetry(ms) { if (P.kicked) return; clearTimeout(P.retryT); P.retryT = setTimeout(playerConnect, ms || 2500); }
+
+function playerConnect() {
+  if (P.kicked || P.connecting || (P.conn && P.conn.open)) return;
+  if (!P.peer || P.peer.destroyed) { createPlayerPeer(); return; }
+  if (!P.peer.open) {
+    if (P.peer.disconnected) { try { P.peer.reconnect(); } catch (e) {} }
+    return scheduleRetry(2500);
+  }
+  P.connecting = true;
+  const c = P.peer.connect(ROOM_PREFIX + P.code, { reliable: true, serialization: 'json' });
+  P.conn = c;
+  const to = setTimeout(() => {
+    if (!c.open && P.conn === c) { try { c.close(); } catch (e) {} P.connecting = false; scheduleRetry(1000); }
+  }, 12000);
+  c.on('open', () => { clearTimeout(to); if (P.conn !== c) return; P.connecting = false; onPConnected(); });
+  c.on('data', m => { if (P.conn === c) onPMsg(m); });
+  const lost = () => {
+    clearTimeout(to);
+    if (P.conn === c) { P.conn = null; P.connecting = false; setNet(false); if (!me) setPStatus('⚠️ หลุดการเชื่อมต่อ กำลังลองใหม่...', false); scheduleRetry(2000); }
+  };
+  c.on('close', lost); c.on('error', lost);
+}
+
+function onPConnected() {
+  setNet(true);
+  setPStatus('✅ เชื่อมต่อแล้ว ใส่ชื่อและเลือกทีมได้เลย', true);
+  $('joinBtn').disabled = false;
+  if (localStorage.getItem(joinedKey())) psend('join', { pid });
+}
+
+function onPMsg(m) {
+  if (!m || typeof m !== 'object') return;
+  const d = m.d;
+  switch (m.t) {
+    case 'board': board = d; gameState = d.state; renderTeams(); updateHud(); updateBanner(); break;
+    case 'roster': roster.clear(); d.forEach(([n, name, team]) => roster.set(n, { name, team })); break;
+    case 'pos': {
+      const seen = new Set();
+      for (const [n, x, y] of d) {
+        if (me && n === me.n) continue;
+        seen.add(n);
+        let o = others.get(n);
+        if (!o) { o = { x, y }; others.set(n, o); }
+        o.tx = x; o.ty = y;
+      }
+      for (const n of others.keys()) if (!seen.has(n)) others.delete(n);
+      break;
+    }
+    case 'joined': localStorage.setItem(joinedKey(), '1'); startGame(d); break;
+    case 'joinErr':
+      localStorage.removeItem(joinedKey());
+      $('join').classList.remove('hidden');
+      if (d) $('joinMsg').textContent = d;
+      $('joinBtn').disabled = false;
+      break;
+    case 'question': onQuestion(d); break;
+    case 'hint': showHint(d); break;
+    case 'result': onResult(d); break;
+    case 'toast': toast(d); break;
+    case 'reset': localStorage.removeItem(joinedKey()); location.reload(); break;
+    case 'kicked':
+      P.kicked = true; clearTimeout(P.retryT);
+      document.body.innerHTML = '<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#4a148c;color:#fff;font-family:Kanit,sans-serif;font-size:20px;text-align:center;padding:24px">⚠️ ชื่อนี้ถูกเปิดเล่นจากหน้าจออื่นแล้ว</div>';
+      break;
+  }
+}
+
+function renderTeams() {
+  const el = $('teamList'); el.innerHTML = '';
+  const max = board?.max || CONFIG.MAX_PER_TEAM;
+  TEAMS.forEach(t => {
+    const members = board?.teams[t.id]?.members || 0, full = members >= max;
+    const b = document.createElement('button');
+    b.className = 'teamBtn' + (selTeam === t.id ? ' sel' : '');
+    b.style.background = t.color; b.disabled = full;
+    b.innerHTML = `<span>${t.emoji} ${t.name}</span><span>${members}/${max}${full ? ' เต็ม' : ''}</span>`;
+    b.onclick = () => { selTeam = t.id; renderTeams(); };
+    el.appendChild(b);
+  });
+}
+$('joinBtn').onclick = () => {
+  const name = $('nameInput').value.trim();
+  if (!name) return $('joinMsg').textContent = 'กรุณาใส่ชื่อก่อนนะ';
+  if (selTeam === null) return $('joinMsg').textContent = 'กรุณาเลือกทีม';
+  if (!(P.conn && P.conn.open)) return $('joinMsg').textContent = 'ยังเชื่อมต่อห้องไม่สำเร็จ รอสักครู่';
+  $('joinMsg').textContent = ''; $('joinBtn').disabled = true;
+  localStorage.setItem('name', name);
+  psend('join', { pid, name, team: selTeam });
+};
+
+function startGame(res) {
+  me = res.me; gameState = res.state;
+  $('nameInput').blur();
+  $('join').classList.add('hidden'); $('hud').classList.remove('hidden');
+  const touch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+  $(touch ? 'joy' : 'help').classList.remove('hidden');
+  $('hintBtn').textContent = `💡 ขอคำใบ้ (ถ้าตอบถูกได้ ${CONFIG.SCORE_CORRECT_HINT} แทน ${CONFIG.SCORE_CORRECT} คะแนน)`;
+  updateHud(); updateBanner(); requestWake();
+  if (!started) { started = true; requestAnimationFrame(loop); }
+}
+async function requestWake() {
+  try { if ('wakeLock' in navigator && !wake && me && document.visibilityState === 'visible') { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } } catch (e) {}
+}
+
+function updateHud() {
+  if (!me) return;
+  const t = TEAMS[me.team];
+  $('hudMe').textContent = `${t.emoji} ${me.name}`; $('hudMe').style.background = t.color;
+  $('hudScore').textContent = `⭐ ${me.score}`;
+  $('hudDone').textContent = `🎁 ${Object.keys(me.answered).length}/${QUESTIONS.length}`;
+  if (board) $('teamChips').innerHTML = board.teams.map(b => `<span class="chip" style="background:${TEAMS[b.id].color}">${TEAMS[b.id].emoji} ${b.total}</span>`).join('');
+}
+function updateBanner() {
+  if (!me) return;
+  const b = $('banner'), done = Object.keys(me.answered).length >= QUESTIONS.length;
+  b.classList.remove('hidden');
+  if (gameState === 'waiting') b.textContent = '⏳ รอครูกดเริ่มเกม — เดินสำรวจฟาร์มไปก่อนได้เลย';
+  else if (gameState === 'ended' && board) {
+    const top = [...board.teams].sort((a, c) => c.total - a.total)[0], tt = TEAMS[top.id];
+    b.textContent = `🏁 จบเกม! ทีมที่ชนะคือ ${tt.emoji} ${tt.name} (${top.total}) • คุณได้ ${me.score} คะแนน`;
+  } else if (done) b.textContent = '🎉 เปิดครบทุกกล่องแล้ว! ดูคะแนนทีมที่จอหน้าห้อง';
+  else b.classList.add('hidden');
+}
+
+const MOVE = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
+function setupControls() {
+  addEventListener('keydown', e => {
+    if (document.activeElement === $('nameInput')) return;
+    if (MOVE[e.code]) { keys.add(e.code); e.preventDefault(); }
+    if ((e.code === 'Space' || e.code === 'Enter') && !modal && me) { e.preventDefault(); tryOpen(); }
+  });
+  addEventListener('keyup', e => keys.delete(e.code));
+  addEventListener('blur', () => keys.clear());
+  const joyEl = $('joy'), knob = $('knob');
+  joyEl.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const r = joyEl.getBoundingClientRect();
+    joy.active = true; joy.cx = r.left + r.width / 2; joy.cy = r.top + r.height / 2;
+    joyEl.setPointerCapture(e.pointerId); updJoy(e);
+  });
+  joyEl.addEventListener('pointermove', e => { if (joy.active) updJoy(e); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => joyEl.addEventListener(ev, () => {
+    joy.active = false; joy.dx = joy.dy = 0; knob.style.transform = '';
+  }));
+  function updJoy(e) {
+    let dx = e.clientX - joy.cx, dy = e.clientY - joy.cy;
+    const max = 45, d = Math.hypot(dx, dy);
+    if (d > max) { dx = dx / d * max; dy = dy / d * max; }
+    joy.dx = dx / max; joy.dy = dy / max;
+    knob.style.transform = `translate(${dx}px,${dy}px)`;
+  }
+  $('actBtn').onclick = tryOpen;
+  $('hintBtn').onclick = () => { $('hintBtn').disabled = true; psend('hint'); };
+  $('rBtn').onclick = () => { $('rModal').classList.add('hidden'); modal = false; updateBanner(); };
+  document.addEventListener('gesturestart', e => e.preventDefault());
+}
+function tryOpen() {
+  if (near < 0) return;
+  if (!(P.conn && P.conn.open)) return toast('กำลังเชื่อมต่อใหม่ รอสักครู่');
+  if (gameState !== 'playing') return toast(gameState === 'waiting' ? 'รอครูเริ่มเกมก่อนนะ' : 'เกมจบแล้ว');
+  psend('move', { x: me.x, y: me.y });
+  psend('open', near);
+}
+
+function onQuestion(d) {
+  q = { box: d.box, deadline: performance.now() + d.remaining * 1000, answered: false, choice: null };
+  modal = true; keys.clear(); joy.dx = joy.dy = 0;
+  $('rModal').classList.add('hidden');
+  $('qBox').textContent = `🎁 กล่องที่ ${d.box + 1}`;
+  $('qText').textContent = d.q;
+  const c = $('qChoices'); c.innerHTML = '';
+  d.choices.forEach((txt, i) => {
+    const b = document.createElement('button');
+    b.className = 'choice'; b.textContent = `${'กขคง'[i]}. ${txt}`;
+    b.onclick = () => answer(i, b);
+    c.appendChild(b);
+  });
+  if (d.hint) showHint(d.hint);
+  else { $('qHint').classList.add('hidden'); $('hintBtn').classList.remove('hidden'); $('hintBtn').disabled = false; }
+  $('qModal').classList.remove('hidden');
+}
+function showHint(h) { $('qHint').textContent = '💡 ' + h; $('qHint').classList.remove('hidden'); $('hintBtn').classList.add('hidden'); }
+function answer(i, btn) {
+  if (!q || q.answered) return;
+  q.answered = true; q.choice = i;
+  document.querySelectorAll('.choice').forEach(b => b.disabled = true);
+  btn.style.borderColor = '#6a1b9a';
+  psend('answer', i);
+}
+function onResult(r) {
+  if (!r) return;
+  const btns = document.querySelectorAll('.choice');
+  if (btns[r.correctChoice]) btns[r.correctChoice].classList.add('right');
+  if (q && q.choice != null && q.choice !== r.correctChoice && btns[q.choice]) btns[q.choice].classList.add('wrong');
+  q = null; modal = true;
+  me.score = r.score; me.answered[r.box] = { correct: r.correct };
+  updateHud();
+  setTimeout(() => {
+    $('qModal').classList.add('hidden');
+    $('rIcon').textContent = r.correct ? '🎉' : (r.timeout ? '⏰' : '😢');
+    $('rTitle').textContent = r.correct ? (r.usedHint ? 'ถูกต้อง! (ใช้คำใบ้)' : 'ถูกต้อง! เก่งมาก') : (r.timeout ? 'หมดเวลา!' : 'ยังไม่ถูกนะ');
+    $('rPts').innerHTML = r.correct
+      ? `+${r.points} คะแนน<br><small>พื้นฐาน ${r.base} + โบนัสความเร็ว ${r.bonus} (ตอบใน ${r.time} วินาที)</small>`
+      : `${r.points >= 0 ? '+' : ''}${r.points} คะแนน`;
+    $('rAnswer').innerHTML = `<b>คำตอบที่ถูก:</b> ${esc(r.correctText)}`;
+    $('rExplain').textContent = '📚 ' + r.explain;
+    $('rModal').classList.remove('hidden');
+  }, 900);
+}
+
+function resize() { const dpr = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
+const hit = (x, y) => MAP.obstacles.some(o => x + R > o.x && x - R < o.x + o.w && y + R > o.y && y - R < o.y + o.h);
+let last = performance.now();
+function loop(t) {
+  const dt = Math.min(0.05, (t - last) / 1000); last = t;
+  update(dt, t); draw(t);
+  requestAnimationFrame(loop);
+}
+function update(dt, t) {
+  if (!me) return;
+  if (!modal) {
+    let vx = joy.dx, vy = joy.dy;
+    keys.forEach(k => { const m = MOVE[k]; if (m) { vx += m[0]; vy += m[1]; } });
+    const len = Math.hypot(vx, vy);
+    if (len > 0.1) {
+      if (len > 1) { vx /= len; vy /= len; }
+      const sp = SPEED * dt;
+      const nx = clamp(me.x + vx * sp, R, MAP.w - R); if (!hit(nx, me.y)) me.x = nx;
+      const ny = clamp(me.y + vy * sp, R, MAP.h - R); if (!hit(me.x, ny)) me.y = ny;
+      moved = true;
+    }
+  }
+  if (moved && t - lastSend > 120) { psend('move', { x: me.x, y: me.y }); lastSend = t; moved = false; }
+  near = -1; let best = 62;
+  MAP.boxes.forEach((b, i) => {
+    if (me.answered[i]) return;
+    const d = Math.hypot(b.x - me.x, b.y - me.y);
+    if (d < best) { best = d; near = i; }
+  });
+  $('actBtn').classList.toggle('hidden', near < 0 || modal);
+  if (q && !q.answered) {
+    const left = Math.max(0, (q.deadline - performance.now()) / 1000);
+    $('qTime').textContent = `⏱ ${Math.ceil(left)} วินาที`;
+    $('qBar').style.width = (left / CONFIG.TIME_LIMIT * 100) + '%';
+    if (left <= 0) { q.answered = true; document.querySelectorAll('.choice').forEach(b => b.disabled = true); psend('answer', -1); }
+  }
+}
+
+function rr(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function label(txt, x, y, col) { ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y); }
+
+function makeDeco() {
+  let s = 13; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  deco = [];
+  for (let i = 0; i < 70; i++) {
+    const x = rnd() * MAP.w, y = rnd() * MAP.h;
+    if (MAP.obstacles.some(o => x > o.x - 20 && x < o.x + o.w + 20 && y > o.y - 20 && y < o.y + o.h + 20)) continue;
+    deco.push({ x, y, e: ['🌻', '🌷', '🌾', '🌱', '🍄', '🪵'][Math.floor(rnd() * 6)] });
+  }
+}
+
+// วาดตัวละครตามสีทีม (หัวโต หัวใจ/สัญลักษณ์ทีม ตัวเสื้อสีตามทีม แขน ขา เงา)
+function drawCharacter(x, y, name, teamObj, isMe) {
+  ctx.save();
+  ctx.translate(x, y);
+
+  // เงาใต้ตัวละคร
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  ctx.beginPath(); ctx.ellipse(0, 16, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+  // ขา
+  ctx.fillStyle = '#3e2723';
+  ctx.fillRect(-6, 8, 4, 10);
+  ctx.fillRect(2, 8, 4, 10);
+
+  // เสื้อ/ลำตัว (สีตามทีม)
+  ctx.fillStyle = teamObj.shirt;
+  rr(-10, -2, 20, 14, 6); ctx.fill();
+  ctx.strokeStyle = '#0003'; ctx.lineWidth = 1.5; ctx.stroke();
+
+  // หัว (หน้าการ์ตูน)
+  ctx.fillStyle = '#ffe0bd'; // สีผิว
+  ctx.beginPath(); ctx.arc(0, -10, 13, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#d7ccc8'; ctx.lineWidth = 1.5; ctx.stroke();
+
+  // หมวก / สัญลักษณ์ประจำทีมบนหัว
+  ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(teamObj.hat, 0, -22);
+
+  // ป้ายชื่อ
+  ctx.font = 'bold 13px Kanit, sans-serif';
+  ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.strokeText(name, 0, -36);
+  ctx.fillStyle = teamObj.color; ctx.fillText(name, 0, -36);
+
+  ctx.restore();
+}
+
+function draw(t) {
+  const W = cv.width, H2 = cv.height;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#558b2f'; ctx.fillRect(0, 0, W, H2);
+  if (!me) return;
+  if (!deco) makeDeco();
+
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const s = Math.max(innerWidth, innerHeight) / 1000 * dpr, vw = W / s, vh = H2 / s;
+  const cx = vw >= MAP.w ? (MAP.w - vw) / 2 : clamp(me.x - vw / 2, 0, MAP.w - vw);
+  const cy = vh >= MAP.h ? (MAP.h - vh) / 2 : clamp(me.y - vh / 2, 0, MAP.h - vh);
+  ctx.setTransform(s, 0, 0, s, -cx * s, -cy * s);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+  // พื้นฟาร์มหญ้าสีเขียวสด
+  ctx.fillStyle = '#7cb342'; ctx.fillRect(0, 0, MAP.w, MAP.h);
+
+  // แปลงเกษตรในฟาร์ม
+  MAP.farms.forEach(f => {
+    ctx.fillStyle = '#8d6e63'; rr(f.x, f.y, f.w, f.h, 10); ctx.fill();
+    ctx.strokeStyle = '#5d4037'; ctx.lineWidth = 3; ctx.stroke();
+    // ลายแปลงพืช
+    ctx.fillStyle = '#a1887f';
+    for (let px = f.x + 15; px < f.x + f.w - 10; px += 25) {
+      ctx.fillRect(px, f.y + 10, 12, f.h - 20);
+    }
+    ctx.font = '12px Kanit, sans-serif'; ctx.fillStyle = '#fff';
+    ctx.fillText(f.label, f.x + f.w / 2, f.y + f.h / 2);
+  });
+
+  // ถนนดินในฟาร์มเชื่อมกล่อง
+  ctx.strokeStyle = '#d7ccc8'; ctx.lineWidth = 32; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath();
+  [0, 1, 2, 4, 7, 9, 6, 8, 5, 3, 0].forEach((i, k) => { const b = MAP.boxes[i]; k ? ctx.lineTo(b.x, b.y) : ctx.moveTo(b.x, b.y); });
+  ctx.stroke();
+
+  // ต้นไม้และดอกไม้ประดับฟาร์ม
+  ctx.font = '22px sans-serif'; ctx.globalAlpha = .8;
+  deco.forEach(d => ctx.fillText(d.e, d.x, d.y));
+  ctx.globalAlpha = 1;
+
+  // รั้วรอบฟาร์ม
+  ctx.strokeStyle = '#8d6e63'; ctx.lineWidth = 6; ctx.strokeRect(10, 10, MAP.w - 20, MAP.h - 20);
+
+  // อาคารและสิ่งปลูกสร้างสไตล์การ์ตูน
+  const OB = {
+    barn: ['#d32f2f', '🏠', 'ยุ้งข้าว'],
+    sala: ['#fbc02d', '🛖', 'ศาลา'],
+    pond: ['#29b6f6', '🪷', 'สระบัว'],
+    stage: ['#ab47bc', '🎪', 'เวที']
+  };
+
+  MAP.obstacles.forEach(o => {
+    const [col, em, badge] = OB[o.type] || ['#999', '🏗️', ''];
+    ctx.fillStyle = col; rr(o.x, o.y, o.w, o.h, 16); ctx.fill();
+    ctx.strokeStyle = '#3e2723'; ctx.lineWidth = 3; ctx.stroke();
+    
+    // หลังคาหรือฐานจำลอง
+    if (o.type === 'pond') {
+      ctx.fillStyle = '#81d4fa'; rr(o.x + 10, o.y + 10, o.w - 20, o.h - 20, 12); ctx.fill();
+    }
+    ctx.font = '36px sans-serif'; ctx.fillText(em, o.x + o.w / 2, o.y + o.h / 2 - 10);
+    ctx.font = 'bold 13px Kanit, sans-serif'; ctx.fillStyle = '#fff';
+    ctx.fillText(o.label, o.x + o.w / 2, o.y + o.h - 14);
+  });
+
+  // กล่องปริศนา
+  MAP.boxes.forEach((b, i) => {
+    const a = me.answered[i];
+    if (a) { ctx.globalAlpha = .55; ctx.font = '30px sans-serif'; ctx.fillText(a.correct ? '✅' : '❌', b.x, b.y); ctx.globalAlpha = 1; return; }
+    const bob = Math.sin(t / 300 + i) * 5;
+    if (i === near) { ctx.fillStyle = '#fff176aa'; ctx.beginPath(); ctx.arc(b.x, b.y, 36, 0, 7); ctx.fill(); }
+    ctx.font = '40px sans-serif'; ctx.fillText('🎁', b.x, b.y + bob);
+    ctx.font = 'bold 13px Kanit, sans-serif'; label(`กล่อง ${i + 1}`, b.x, b.y - 34 + bob, '#6a1b9a');
+  });
+
+  // วาดผู้เล่นคนอื่น
+  for (const [n, o] of others) {
+    const r = roster.get(n); if (!r) continue;
+    o.x += (o.tx - o.x) * .2; o.y += (o.ty - o.y) * .2;
+    drawCharacter(o.x, o.y, r.name, TEAMS[r.team], false);
+  }
+
+  // วาดตัวเราเอง
+  drawCharacter(me.x, me.y, me.name, TEAMS[me.team], true);
+}
+
+// ======================================================================
+//  เลือกโหมด
+// ======================================================================
+const params = new URLSearchParams(location.search);
+if (typeof Peer === 'undefined') {
+  document.body.innerHTML = '<div style="padding:30px;font-size:20px;font-family:Kanit,sans-serif">⚠️ โหลดระบบเชื่อมต่อไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต</div>';
+} else if (params.has('host')) startHost();
+else if (params.get('room')) startPlayer(params.get('room').trim().toUpperCase());
+else showHome();
+</script>
+</body>
+</html>
